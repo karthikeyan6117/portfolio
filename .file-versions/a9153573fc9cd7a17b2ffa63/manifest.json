@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "fileName": "scramble-dashboard.html",
+  "entries": [
+    {
+      "id": "37ded5fd-83c8-4d5d-9743-b79a1fac781e",
+      "fileName": "scramble-dashboard.html",
+      "version": 1,
+      "label": "Version 1",
+      "createdAt": 1785058976112,
+      "source": "ai",
+      "prompt": "[form answers — discovery]\n- What's the primary use case for this template?: Dashboard / tool UI [value: dashboard_tool_ui]\n- How intense should the 'scramble' effect be?: 9\n- Brand context: Match a reference site / screenshot — I'll attach it [value: reference_match]",
+      "size": 13001,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0001-37ded5fd-83c8-4d5d-9743-b79a1fac781e.html",
+      "promptSource": "message"
+    },
+    {
+      "id": "f57e524a-fa87-4dba-9fee-e4ff4c734747",
+      "fileName": "scramble-dashboard.html",
+      "version": 2,
+      "label": "Version 2",
+      "createdAt": 1785059204135,
+      "source": "ai",
+      "prompt": "scramble effect must be show by putting the cursor on the words",
+      "size": 16529,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0002-f57e524a-fa87-4dba-9fee-e4ff4c734747.html",
+      "promptSource": "message"
+    },
+    {
+      "id": "f1d62710-6452-4176-846c-4ea69c3d7b93",
+      "fileName": "scramble-dashboard.html",
+      "version": 3,
+      "label": "Version 3",
+      "createdAt": 1785059393316,
+      "source": "ai",
+      "prompt": "try another glitch , when the cursor hit the images or words in the website , the words split , like a tiny sparks , more intense and attractive",
+      "size": 20145,
+      "mime": "text/html; charset=utf-8",
+      "kind": "html",
+      "contentPath": "0003-f1d62710-6452-4176-846c-4ea69c3d7b93.html",
+      "promptSource": "message"
+    }
+  ]
+}

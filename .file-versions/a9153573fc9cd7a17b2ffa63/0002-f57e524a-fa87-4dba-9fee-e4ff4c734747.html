@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCRAMBLE DASHBOARD</title>
+    <style>
+        :root {
+            --bg:      oklch(98% 0.004 240);
+            --surface: oklch(100% 0 0);
+            --fg:      oklch(15% 0.02 100);
+            --muted:   oklch(40% 0.02 100);
+            --border:  oklch(15% 0.02 100);
+            --accent:  oklch(60% 0.22 25);
+
+            --font-display: 'Times New Roman', 'Iowan Old Style', Georgia, serif;
+            --font-body:    ui-monospace, 'IBM Plex Mono', 'JetBrains Mono', Menlo, monospace;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 2rem;
+            background-color: var(--bg);
+            color: var(--fg);
+            font-family: var(--font-body);
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-x: hidden;
+            border: 2px solid var(--fg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 2px solid var(--fg);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-title {
+            font-family: var(--font-display);
+            font-size: clamp(60px, 10vw, 120px);
+            line-height: 0.8;
+            letter-spacing: -0.03em;
+            text-transform: uppercase;
+            position: relative;
+            display: inline-block;
+        }
+
+        /* High intensity scramble / glitch effect — hover only */
+        .glitch-text {
+            position: relative;
+            cursor: pointer;
+            transition: text-shadow 0.1s;
+        }
+
+        .glitch-text::before, .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.05s;
+        }
+
+        .glitch-text:hover::before,
+        .glitch-text:hover::after {
+            opacity: 1;
+        }
+
+        .glitch-text:hover {
+            text-shadow: 2px 0 var(--accent), -2px 0 var(--fg);
+            animation: glitch-skew 0.4s infinite linear alternate-reverse;
+        }
+
+        .glitch-text::before {
+            left: 2px;
+            text-shadow: -2px 0 var(--accent);
+            clip-path: inset(40% 0 20% 0);
+        }
+
+        .glitch-text:hover::before {
+            animation: glitch-anim 0.3s infinite linear alternate-reverse;
+        }
+
+        .glitch-text::after {
+            left: -2px;
+            text-shadow: -2px 0 var(--fg);
+            clip-path: inset(10% 0 60% 0);
+        }
+
+        .glitch-text:hover::after {
+            animation: glitch-anim2 0.25s infinite linear alternate-reverse;
+        }
+
+        .scramble-cursor {
+            position: fixed;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--accent);
+            pointer-events: none;
+            z-index: 200;
+            mix-blend-mode: difference;
+            transition: transform 0.05s;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip-path: inset(40% 0 20% 0); transform: translate(-2px, -2px); }
+            20% { clip-path: inset(10% 0 85% 0); transform: translate(2px, 2px); }
+            40% { clip-path: inset(70% 0 10% 0); transform: translate(-2px, 1px); }
+            60% { clip-path: inset(20% 0 60% 0); transform: translate(1px, -1px); }
+            80% { clip-path: inset(90% 0 2% 0); transform: translate(-1px, 2px); }
+            100% { clip-path: inset(5% 0 80% 0); transform: translate(2px, -2px); }
+        }
+
+        @keyframes glitch-anim2 {
+            0% { clip-path: inset(80% 0 5% 0); transform: translate(2px, -1px); }
+            20% { clip-path: inset(10% 0 70% 0); transform: translate(-2px, 2px); }
+            40% { clip-path: inset(40% 0 30% 0); transform: translate(1px, -2px); }
+            60% { clip-path: inset(90% 0 10% 0); transform: translate(-1px, 1px); }
+            80% { clip-path: inset(20% 0 50% 0); transform: translate(2px, -2px); }
+            100% { clip-path: inset(60% 0 20% 0); transform: translate(-2px, 2px); }
+        }
+
+        @keyframes glitch-skew {
+            0% { transform: skew(0deg); }
+            2% { transform: skew(2deg); }
+            4% { transform: skew(0deg); }
+            20% { transform: skew(0deg); }
+            22% { transform: skew(-3deg); }
+            24% { transform: skew(0deg); }
+            60% { transform: skew(0deg); }
+            61% { transform: skew(4deg); }
+            62% { transform: skew(0deg); }
+            100% { transform: skew(0deg); }
+        }
+
+        .dashboard-meta {
+            text-align: right;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+            border-bottom: 2px solid var(--fg);
+            padding-bottom: 2rem;
+        }
+
+        .kpi-card {
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            position: relative;
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .kpi-value {
+            font-family: var(--font-display);
+            font-size: 48px;
+            font-weight: normal;
+            letter-spacing: -0.02em;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-value.accent {
+            color: var(--accent);
+            text-shadow: 1px 0 var(--accent), -1px 0 var(--fg);
+        }
+
+        .kpi-change {
+            font-size: 12px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-top: auto;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 3rem;
+        }
+
+        .chart-container {
+            border: 2px solid var(--fg);
+            height: 400px;
+            position: relative;
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .chart-label {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background: var(--bg);
+            padding: 0.25rem 0.5rem;
+            border: 1px solid var(--fg);
+            z-index: 10;
+        }
+
+        /* Fake chart using CSS lines */
+        .chart-lines {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: flex-end;
+            padding: 2rem;
+            gap: 1rem;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: var(--fg);
+            position: relative;
+            transition: height 0.5s;
+        }
+
+        .chart-bar:nth-child(even) {
+            background: var(--accent);
+        }
+
+        .crt-overlay {
+            pointer-events: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            z-index: 100;
+            opacity: 0.8;
+        }
+
+        .sidebar-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .activity-feed {
+            border: 2px solid var(--fg);
+            padding: 1rem;
+            background: var(--bg);
+        }
+
+        .feed-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .feed-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .feed-item:last-child {
+            border-bottom: none;
+        }
+
+        .feed-time {
+            color: var(--muted);
+            display: block;
+            font-size: 10px;
+            margin-top: 0.25rem;
+        }
+
+        .feed-action {
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            .dashboard-meta {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body data-od-id="scramble-dashboard">
+    <div class="crt-overlay"></div>
+    <div class="scramble-cursor" id="scramble-cursor"></div>
+    
+    <header class="dashboard-header" data-od-id="dashboard-header">
+        <h1 class="dashboard-title glitch-text" data-text="SYSTEM_01">SYSTEM_01</h1>
+        <div class="dashboard-meta" data-od-id="dashboard-meta">
+            <div>OPERATOR: KARTH</div>
+            <div>STATUS: <span style="color: var(--accent);">ACTIVE</span></div>
+            <div>LAST SYNC: <span id="current-time">00:00:00</span></div>
+        </div>
+    </header>
+
+    <section class="kpi-grid" data-od-id="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label">
+                <span class="glitch-text" data-text="SIGNAL_INTEGRITY">SIGNAL_INTEGRITY</span>
+                <span style="color: var(--accent);">01</span>
+            </div>
+            <div class="kpi-value accent glitch-text" data-text="98.4%">98.4%</div>
+            <div class="kpi-change">▲ +2.1% VS PREV CYCLE</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">
+                <span class="glitch-text" data-text="NOISE_FLOOR">NOISE_FLOOR</span>
+                <span style="color: var(--muted);">02</span>
+            </div>
+            <div class="kpi-value glitch-text" data-text="-42dB">-42dB</div>
+            <div class="kpi-change">▼ -0.5dB DEGRADATION</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">
+                <span class="glitch-text" data-text="ENTROPY_LOAD">ENTROPY_LOAD</span>
+                <span style="color: var(--muted);">03</span>
+            </div>
+            <div class="kpi-value glitch-text" data-text="1.21 GW">1.21 GW</div>
+            <div class="kpi-change">▲ PEAK CAPACITY</div>
+        </div>
+    </section>
+
+    <main class="main-content">
+        <div class="chart-container" data-od-id="main-chart">
+            <div class="chart-label glitch-text" data-text="GLITCH-GRID-01">GLITCH-GRID-01</div>
+            <div class="chart-lines" id="chart-bars">
+                <!-- JS will populate -->
+            </div>
+        </div>
+
+        <aside class="sidebar-panel" data-od-id="sidebar-panel">
+            <div class="activity-feed">
+                <div class="feed-title">
+                    <span class="glitch-text" data-text="SYSTEM_LOG">SYSTEM_LOG</span>
+                    <span style="color: var(--accent);">●</span>
+                </div>
+                <div class="feed-item">
+                    <span class="feed-action glitch-text" data-text="MEMORY_DUMP_INIT">MEMORY_DUMP_INIT</span>
+                    <span class="feed-time">12:04:02</span>
+                </div>
+                <div class="feed-item">
+                    <span class="feed-action glitch-text" data-text="ANOMALY_DETECTED">ANOMALY_DETECTED</span>
+                    <span class="feed-time">12:05:14</span>
+                </div>
+                <div class="feed-item">
+                    <span class="feed-action glitch-text" data-text="FREQ_LOCK_ENGAGED">FREQ_LOCK_ENGAGED</span>
+                    <span class="feed-time">12:06:33</span>
+                </div>
+                <div class="feed-item">
+                    <span class="feed-action glitch-text" data-text="NODE_OFFLINE_04">NODE_OFFLINE_04</span>
+                    <span class="feed-time">12:08:01</span>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toTimeString().split(' ')[0];
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*<>[]{}|/\\';
+        const scrambleElements = document.querySelectorAll('.glitch-text');
+
+        scrambleElements.forEach(el => {
+            const original = el.getAttribute('data-text') || el.textContent;
+            let interval = null;
+            let iterations = 0;
+
+            el.addEventListener('mouseenter', () => {
+                iterations = 0;
+                clearInterval(interval);
+                interval = setInterval(() => {
+                    el.textContent = original.split('').map((char, idx) => {
+                        if (idx < iterations) return original[idx];
+                        if (char === ' ') return ' ';
+                        return CHARS[Math.floor(Math.random() * CHARS.length)];
+                    }).join('');
+                    el.setAttribute('data-text', el.textContent);
+                    iterations += 1 / 2;
+                    if (iterations > original.length) {
+                        el.textContent = original;
+                        el.setAttribute('data-text', original);
+                        clearInterval(interval);
+                        iterations = 0;
+                    }
+                }, 30);
+            });
+
+            el.addEventListener('mouseleave', () => {
+                clearInterval(interval);
+                el.textContent = original;
+                el.setAttribute('data-text', original);
+            });
+        });
+
+        const cursor = document.getElementById('scramble-cursor');
+        let cursorActive = false;
+
+        document.addEventListener('mousemove', e => {
+            cursor.style.left = e.clientX - 8 + 'px';
+            cursor.style.top = e.clientY - 8 + 'px';
+        });
+
+        scrambleElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorActive = true;
+                cursor.style.transform = 'scale(2) rotate(45deg)';
+                cursor.style.borderColor = 'var(--fg)';
+                document.body.style.cursor = 'none';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorActive = false;
+                cursor.style.transform = 'scale(1) rotate(0deg)';
+                cursor.style.borderColor = 'var(--accent)';
+                document.body.style.cursor = 'auto';
+            });
+        });
+
+        const chartContainer = document.getElementById('chart-bars');
+        for (let i = 0; i < 15; i++) {
+            const bar = document.createElement('div');
+            bar.className = 'chart-bar';
+            bar.style.height = Math.floor(Math.random() * 80 + 10) + '%';
+            chartContainer.appendChild(bar);
+        }
+
+        setInterval(() => {
+            const bars = document.querySelectorAll('.chart-bar');
+            bars.forEach(bar => {
+                if (Math.random() > 0.8) {
+                    bar.style.height = Math.floor(Math.random() * 80 + 10) + '%';
+                }
+            });
+        }, 2000);
+    </script>
+</body>
+</html>

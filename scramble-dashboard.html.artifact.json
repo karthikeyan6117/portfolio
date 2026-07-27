@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "scramble-dashboard.html",
+  "entry": "scramble-dashboard.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-07-26T09:42:26.468Z",
+  "updatedAt": "2026-07-26T09:42:26.468Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

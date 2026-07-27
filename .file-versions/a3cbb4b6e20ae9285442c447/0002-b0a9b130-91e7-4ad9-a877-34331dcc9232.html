@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karthikeyan A — Portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg:      oklch(98% 0.004 240);
+            --surface: oklch(100% 0 0);
+            --fg:      oklch(15% 0.02 100);
+            --muted:   oklch(40% 0.02 100);
+            --border:  oklch(15% 0.02 100);
+            --accent:  oklch(60% 0.22 25);
+            --font-display: 'Times New Roman', 'Iowan Old Style', Georgia, serif;
+            --font-body:    ui-monospace, 'IBM Plex Mono', 'JetBrains Mono', Menlo, monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: var(--bg);
+            color: var(--fg);
+            font-family: var(--font-body);
+            font-size: 15px;
+            line-height: 1.6;
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+        /* ── SPARK SHATTER ── */
+        .spark-target { position: relative; display: inline-block; cursor: pointer; }
+        .spark-target .char { display: inline-block; position: relative; transition: none; }
+        .spark-target .char.fly {
+            transition: transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94),
+                        opacity 0.6s cubic-bezier(0.55,0.06,0.68,0.19);
+        }
+        .spark-target .char.return {
+            transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1),
+                        opacity 0.25s ease;
+        }
+        .spark-particle {
+            position: fixed; pointer-events: none; z-index: 500;
+            border-radius: 50%; will-change: transform, opacity;
+        }
+
+        /* ── CRT ── */
+        .crt-overlay {
+            pointer-events: none; position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px);
+            z-index: 100; opacity: 0.4;
+        }
+
+        /* ── NAV ── */
+        .navbar {
+            position: fixed; top: 0; left: 0; width: 100%;
+            border-bottom: 2px solid var(--fg);
+            background: var(--bg);
+            z-index: 90;
+            padding: 0.75rem 0;
+        }
+        .nav-content {
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo {
+            font-family: var(--font-display);
+            font-size: 28px; font-weight: normal;
+            letter-spacing: -0.02em;
+        }
+        .nav-links {
+            display: flex; list-style: none; gap: 2rem;
+        }
+        .nav-link {
+            font-size: 11px; text-transform: uppercase;
+            letter-spacing: 0.08em; color: var(--muted);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .nav-link:hover { color: var(--accent); }
+        .hamburger {
+            display: none; flex-direction: column; gap: 4px;
+            cursor: pointer; padding: 4px;
+        }
+        .hamburger span {
+            width: 24px; height: 2px; background: var(--fg);
+            transition: transform 0.3s, opacity 0.3s;
+        }
+        .hamburger.active span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+        /* ── HERO ── */
+        .hero {
+            min-height: 100vh; display: flex; align-items: center;
+            border-bottom: 2px solid var(--fg);
+            padding-top: 4rem;
+        }
+        .hero-content {
+            display: flex; justify-content: space-between;
+            align-items: center; gap: 4rem; width: 100%;
+        }
+        .hero-text { flex: 1; }
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(48px, 8vw, 96px);
+            line-height: 0.9; letter-spacing: -0.03em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .hero-subtitle {
+            font-size: 13px; text-transform: uppercase;
+            letter-spacing: 0.08em; color: var(--accent);
+            margin-bottom: 1rem;
+        }
+        .hero-desc {
+            font-size: 14px; color: var(--muted);
+            max-width: 45ch; margin-bottom: 2rem;
+        }
+        .hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .btn {
+            display: inline-block; padding: 0.75rem 1.5rem;
+            font-family: var(--font-body); font-size: 11px;
+            text-transform: uppercase; letter-spacing: 0.08em;
+            text-decoration: none; border: 2px solid var(--fg);
+            cursor: pointer; transition: all 0.2s;
+        }
+        .btn-primary {
+            background: var(--fg); color: var(--bg);
+        }
+        .btn-primary:hover { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+        .btn-secondary {
+            background: transparent; color: var(--fg);
+        }
+        .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+        .hero-image { flex-shrink: 0; }
+        .avatar {
+            width: 220px; height: 220px;
+            border: 2px solid var(--fg);
+            background: var(--surface);
+            display: flex; align-items: center; justify-content: center;
+            font-family: var(--font-display);
+            font-size: 72px; color: var(--muted);
+            position: relative; overflow: hidden;
+        }
+        .avatar::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, transparent 40%, oklch(60% 0.22 25 / 0.05));
+        }
+
+        /* ── SECTIONS ── */
+        section { padding: 5rem 0; }
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(36px, 5vw, 56px);
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--fg);
+            padding-bottom: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        /* ── ABOUT ── */
+        .about-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 3rem; align-items: start;
+        }
+        .about-text p {
+            font-size: 14px; color: var(--muted);
+            margin-bottom: 1rem; max-width: 60ch;
+        }
+        .about-stats {
+            display: flex; gap: 2rem; margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            padding-top: 2rem;
+        }
+        .stat h3 {
+            font-family: var(--font-display);
+            font-size: 36px; letter-spacing: -0.02em;
+            line-height: 1; margin-bottom: 0.25rem;
+        }
+        .stat p {
+            font-size: 10px; text-transform: uppercase;
+            letter-spacing: 0.08em; color: var(--muted);
+        }
+        .about-image .image-placeholder {
+            width: 100%; aspect-ratio: 3/4;
+            border: 2px solid var(--fg);
+            background: var(--surface);
+            position: relative; overflow: hidden;
+        }
+        .about-image .image-placeholder::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent, transparent 10px,
+                oklch(15% 0.02 100 / 0.03) 10px, oklch(15% 0.02 100 / 0.03) 20px
+            );
+        }
+
+        /* ── SKILLS ── */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        .skill-category {
+            border: 1.5px solid var(--fg);
+            padding: 1.5rem;
+            background: var(--surface);
+        }
+        .skill-category h3 {
+            font-family: var(--font-display);
+            font-size: 22px; letter-spacing: -0.01em;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+        .skill-items { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .skill-tag {
+            font-size: 10px; text-transform: uppercase;
+            letter-spacing: 0.06em;
+            border: 1px solid var(--border);
+            padding: 0.35rem 0.75rem;
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .skill-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* ── PROJECTS ── */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+        .project-card {
+            border: 1.5px solid var(--fg);
+            background: var(--surface);
+            overflow: hidden;
+        }
+        .project-image {
+            height: 180px;
+            background: var(--fg);
+            position: relative; overflow: hidden;
+        }
+        .project-image::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: repeating-linear-gradient(
+                -45deg,
+                oklch(60% 0.22 25 / 0.15), oklch(60% 0.22 25 / 0.15) 4px,
+                transparent 4px, transparent 12px
+            );
+        }
+        .project-content { padding: 1.5rem; }
+        .project-content h3 {
+            font-family: var(--font-display);
+            font-size: 22px; letter-spacing: -0.01em;
+            margin-bottom: 0.5rem;
+        }
+        .project-content p {
+            font-size: 13px; color: var(--muted);
+            margin-bottom: 1rem; line-height: 1.6;
+        }
+        .project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+        .project-tags span {
+            font-size: 9px; text-transform: uppercase;
+            letter-spacing: 0.06em;
+            border: 1px solid var(--border);
+            padding: 0.25rem 0.5rem;
+            color: var(--muted);
+        }
+        .project-links { display: flex; gap: 1rem; }
+        .project-link {
+            font-size: 11px; text-transform: uppercase;
+            letter-spacing: 0.06em; color: var(--accent);
+            text-decoration: none;
+            border-bottom: 1px solid var(--accent);
+            padding-bottom: 2px;
+            transition: opacity 0.2s;
+        }
+        .project-link:hover { opacity: 0.7; }
+
+        /* ── CONTACT ── */
+        .contact { border-top: 2px solid var(--fg); }
+        .contact-subtitle {
+            font-size: 14px; color: var(--muted);
+            max-width: 50ch; margin-bottom: 3rem;
+        }
+        .contact-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+        .contact-item {
+            display: flex; gap: 1rem; margin-bottom: 2rem;
+            align-items: flex-start;
+        }
+        .contact-item i {
+            font-size: 16px; color: var(--accent);
+            margin-top: 3px; width: 20px; text-align: center;
+        }
+        .contact-item h3 {
+            font-size: 11px; text-transform: uppercase;
+            letter-spacing: 0.08em; color: var(--muted);
+            margin-bottom: 0.25rem;
+        }
+        .contact-item p {
+            font-size: 14px;
+        }
+        .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            font-family: var(--font-body);
+            font-size: 13px;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--fg);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus { border-color: var(--accent); }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+
+        .social-links {
+            display: flex; gap: 1.5rem;
+            margin-top: 3rem;
+            border-top: 1px solid var(--border);
+            padding-top: 2rem;
+        }
+        .social-link {
+            width: 44px; height: 44px;
+            border: 1.5px solid var(--fg);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--fg);
+            text-decoration: none;
+            font-size: 16px;
+            transition: border-color 0.2s, color 0.2s, background 0.2s;
+        }
+        .social-link:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: oklch(60% 0.22 25 / 0.05);
+        }
+
+        /* ── FOOTER ── */
+        .footer {
+            border-top: 2px solid var(--fg);
+            padding: 1.5rem 0;
+            text-align: center;
+            font-size: 10px; text-transform: uppercase;
+            letter-spacing: 0.08em; color: var(--muted);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; position: absolute; top: 100%; left: 0; width: 100%; background: var(--bg); border-bottom: 2px solid var(--fg); flex-direction: column; padding: 1rem 2rem; gap: 1rem; }
+            .nav-links.open { display: flex; }
+            .hamburger { display: flex; }
+            .hero-content { flex-direction: column-reverse; text-align: center; gap: 2rem; }
+            .hero-buttons { justify-content: center; }
+            .about-content { grid-template-columns: 1fr; }
+            .about-stats { justify-content: center; }
+            .about-image { display: none; }
+            .skills-grid { grid-template-columns: 1fr; }
+            .projects-grid { grid-template-columns: 1fr; }
+            .contact-content { grid-template-columns: 1fr; }
+            .avatar { width: 160px; height: 160px; font-size: 56px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="crt-overlay"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar" data-od-id="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <div class="logo"><span class="spark-target" data-text="KA">KA</span></div>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="#home" class="nav-link"><span class="spark-target" data-text="Home">Home</span></a></li>
+                    <li><a href="#about" class="nav-link"><span class="spark-target" data-text="About">About</span></a></li>
+                    <li><a href="#skills" class="nav-link"><span class="spark-target" data-text="Skills">Skills</span></a></li>
+                    <li><a href="#projects" class="nav-link"><span class="spark-target" data-text="Projects">Projects</span></a></li>
+                    <li><a href="#contact" class="nav-link"><span class="spark-target" data-text="Contact">Contact</span></a></li>
+                </ul>
+                <div class="hamburger" id="hamburger">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section id="home" class="hero" data-od-id="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1 class="hero-title"><span class="spark-target" data-text="Karthikeyan A">Karthikeyan A</span></h1>
+                    <p class="hero-subtitle"><span class="spark-target" data-text="Software Developer & Problem Solver">Software Developer & Problem Solver</span></p>
+                    <p class="hero-desc"><span class="spark-target" data-text="An energetic engineered graduate skilled in Java, Python, and React — looking to make a meaningful impact with modern web technologies.">An energetic engineered graduate skilled in Java, Python, and React — looking to make a meaningful impact with modern web technologies.</span></p>
+                    <div class="hero-buttons">
+                        <a href="#projects" class="btn btn-primary"><span class="spark-target" data-text="View My Work">View My Work</span></a>
+                        <a href="#contact" class="btn btn-secondary"><span class="spark-target" data-text="Get In Touch">Get In Touch</span></a>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <div class="avatar"><span class="spark-target" data-text="KA">KA</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" data-od-id="about">
+        <div class="container">
+            <h2 class="section-title"><span class="spark-target" data-text="About Me">About Me</span></h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <p><span class="spark-target" data-text="I'm a passionate developer with expertise in building responsive, scalable web applications. With a strong foundation in both frontend and backend technologies, I create solutions that are not only functional but also user-friendly and visually appealing.">I'm a passionate developer with expertise in building responsive, scalable web applications. With a strong foundation in both frontend and backend technologies, I create solutions that are not only functional but also user-friendly and visually appealing.</span></p>
+                    <p><span class="spark-target" data-text="I believe in continuous learning and staying updated with the latest industry trends. My goal is to leverage technology to create meaningful products that solve real-world problems.">I believe in continuous learning and staying updated with the latest industry trends. My goal is to leverage technology to create meaningful products that solve real-world problems.</span></p>
+                    <div class="about-stats">
+                        <div class="stat">
+                            <h3><span class="spark-target" data-text="BE">BE</span></h3>
+                            <p><span class="spark-target" data-text="CSE Student">CSE Student</span></p>
+                        </div>
+                        <div class="stat">
+                            <h3><span class="spark-target" data-text="3+">3+</span></h3>
+                            <p><span class="spark-target" data-text="Languages Known">Languages Known</span></p>
+                        </div>
+                        <div class="stat">
+                            <h3><span class="spark-target" data-text="5+">5+</span></h3>
+                            <p><span class="spark-target" data-text="Skills Acquired">Skills Acquired</span></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-image">
+                    <div class="image-placeholder"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills -->
+    <section id="skills" data-od-id="skills">
+        <div class="container">
+            <h2 class="section-title"><span class="spark-target" data-text="Skills & Expertise">Skills & Expertise</span></h2>
+            <div class="skills-grid">
+                <div class="skill-category">
+                    <h3><span class="spark-target" data-text="Development">Development</span></h3>
+                    <div class="skill-items">
+                        <span class="skill-tag spark-target" data-text="Java">Java</span>
+                        <span class="skill-tag spark-target" data-text="Python">Python</span>
+                        <span class="skill-tag spark-target" data-text="React">React</span>
+                        <span class="skill-tag spark-target" data-text="JavaScript">JavaScript</span>
+                        <span class="skill-tag spark-target" data-text="HTML5">HTML5</span>
+                        <span class="skill-tag spark-target" data-text="CSS3">CSS3</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <h3><span class="spark-target" data-text="Methodologies">Methodologies</span></h3>
+                    <div class="skill-items">
+                        <span class="skill-tag spark-target" data-text="Agile">Agile</span>
+                        <span class="skill-tag spark-target" data-text="Git">Git</span>
+                        <span class="skill-tag spark-target" data-text="Problem Solving">Problem Solving</span>
+                        <span class="skill-tag spark-target" data-text="Design Thinking">Design Thinking</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <h3><span class="spark-target" data-text="Learning">Learning</span></h3>
+                    <div class="skill-items">
+                        <span class="skill-tag spark-target" data-text="AI & ML">AI & ML</span>
+                        <span class="skill-tag spark-target" data-text="Data Science">Data Science</span>
+                        <span class="skill-tag spark-target" data-text="Azure">Azure</span>
+                        <span class="skill-tag spark-target" data-text="Full-Stack">Full-Stack</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects" data-od-id="projects">
+        <div class="container">
+            <h2 class="section-title"><span class="spark-target" data-text="Featured Projects">Featured Projects</span></h2>
+            <div class="projects-grid">
+                <div class="project-card">
+                    <div class="project-image"></div>
+                    <div class="project-content">
+                        <h3><span class="spark-target" data-text="Hackathon Project">Hackathon Project</span></h3>
+                        <p><span class="spark-target" data-text="Participated in hackathons and built solutions under time constraints. Focused on teamwork, rapid prototyping, and delivering functional prototypes.">Participated in hackathons and built solutions under time constraints. Focused on teamwork, rapid prototyping, and delivering functional prototypes.</span></p>
+                        <div class="project-tags">
+                            <span class="spark-target" data-text="Teamwork">Teamwork</span>
+                            <span class="spark-target" data-text="Prototyping">Prototyping</span>
+                            <span class="spark-target" data-text="Rapid Dev">Rapid Dev</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="#" class="project-link"><span class="spark-target" data-text="View Project">View Project</span></a>
+                            <a href="#" class="project-link"><span class="spark-target" data-text="GitHub">GitHub</span></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-image" style="background: var(--accent);"></div>
+                    <div class="project-content">
+                        <h3><span class="spark-target" data-text="Design Thinking Project">Design Thinking Project</span></h3>
+                        <p><span class="spark-target" data-text="Learned Design Thinking and Innovation concepts and completed a project applying human-centered design principles to solve a real-world problem.">Learned Design Thinking and Innovation concepts and completed a project applying human-centered design principles to solve a real-world problem.</span></p>
+                        <div class="project-tags">
+                            <span class="spark-target" data-text="Design Thinking">Design Thinking</span>
+                            <span class="spark-target" data-text="Innovation">Innovation</span>
+                            <span class="spark-target" data-text="UX">UX</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="#" class="project-link"><span class="spark-target" data-text="View Project">View Project</span></a>
+                            <a href="#" class="project-link"><span class="spark-target" data-text="GitHub">GitHub</span></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-image"></div>
+                    <div class="project-content">
+                        <h3><span class="spark-target" data-text="Web Development internship">Web Development Internship</span></h3>
+                        <p><span class="spark-target" data-text="During internship at Altruisty Innovation, built web applications and learned full-stack development skills while leading a team.">During internship at Altruisty Innovation, built web applications and learned full-stack development skills while leading a team.</span></p>
+                        <div class="project-tags">
+                            <span class="spark-target" data-text="Full-Stack">Full-Stack</span>
+                            <span class="spark-target" data-text="Leadership">Leadership</span>
+                            <span class="spark-target" data-text="Team Lead">Team Lead</span>
+                        </div>
+                        <div class="project-links">
+                            <a href="#" class="project-link"><span class="spark-target" data-text="View Project">View Project</span></a>
+                            <a href="#" class="project-link"><span class="spark-target" data-text="GitHub">GitHub</span></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="contact" data-od-id="contact">
+        <div class="container">
+            <h2 class="section-title"><span class="spark-target" data-text="Get In Touch">Get In Touch</span></h2>
+            <p class="contact-subtitle"><span class="spark-target" data-text="I'd love to hear from you. Feel free to reach out for collaborations or just a friendly hello!">I'd love to hear from you. Feel free to reach out for collaborations or just a friendly hello!</span></p>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <h3><span class="spark-target" data-text="Email">Email</span></h3>
+                            <p><span class="spark-target" data-text="karthikeyan06117@gmail.com">karthikeyan06117@gmail.com</span></p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <h3><span class="spark-target" data-text="Phone">Phone</span></h3>
+                            <p><span class="spark-target" data-text="+91 93857 12006">+91 93857 12006</span></p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <h3><span class="spark-target" data-text="Location">Location</span></h3>
+                            <p><span class="spark-target" data-text="Chennai, Tamil Nadu, India">Chennai, Tamil Nadu, India</span></p>
+                        </div>
+                    </div>
+                </div>
+                <form class="contact-form" onsubmit="return false;">
+                    <div class="form-group">
+                        <input type="text" placeholder="Your Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" placeholder="Your Email" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea placeholder="Your Message" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><span class="spark-target" data-text="Send Message">Send Message</span></button>
+                </form>
+            </div>
+            <div class="social-links">
+                <a href="#" class="social-link" title="GitHub"><i class="fab fa-github"></i></a>
+                <a href="#" class="social-link" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                <a href="#" class="social-link" title="Twitter"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="social-link" title="Instagram"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" data-od-id="footer">
+        <div class="container">
+            <p><span class="spark-target" data-text="© 2026 Karthikeyan A. All rights reserved.">© 2026 Karthikeyan A. All rights reserved.</span></p>
+        </div>
+    </footer>
+
+    <script>
+        /* ── Hamburger ── */
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('open');
+        });
+        navLinks.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('open');
+            });
+        });
+
+        /* ── Spark Shatter ── */
+        const SPARK_COLORS = [
+            'oklch(60% 0.22 25)', 'oklch(80% 0.15 40)',
+            'oklch(95% 0 0)', 'oklch(60% 0.22 25)',
+            'oklch(40% 0.02 100)', 'oklch(70% 0.18 60)',
+            'oklch(90% 0.1 80)', 'oklch(50% 0.25 15)'
+        ];
+
+        function emitSparks(x, y, count) {
+            for (let i = 0; i < count; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'spark-particle';
+                const size = 2 + Math.random() * 4;
+                const color = SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)];
+                spark.style.cssText = `width:${size}px;height:${size}px;background:${color};left:${x}px;top:${y}px;box-shadow:0 0 ${size*2}px ${color};`;
+                document.body.appendChild(spark);
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 40 + Math.random() * 100;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity - 20 + Math.random() * 60;
+                const dur = 400 + Math.random() * 500;
+                spark.animate([
+                    { transform: 'translate(0,0) scale(1)', opacity: 1 },
+                    { transform: `translate(${tx}px,${ty}px) scale(0)`, opacity: 0 }
+                ], { duration: dur, easing: 'cubic-bezier(0.25,0.46,0.45,0.94)', fill: 'forwards' });
+                setTimeout(() => spark.remove(), dur + 50);
+            }
+        }
+
+        function initSparkTargets() {
+            document.querySelectorAll('.spark-target').forEach(el => {
+                const text = el.getAttribute('data-text') || el.textContent;
+                el.innerHTML = '';
+                text.split('').forEach(ch => {
+                    const span = document.createElement('span');
+                    span.className = 'char';
+                    span.textContent = ch === ' ' ? '\u00A0' : ch;
+                    el.appendChild(span);
+                });
+
+                let isFlying = false;
+                let flyTimeout = null;
+
+                el.addEventListener('mouseenter', () => {
+                    if (isFlying) return;
+                    isFlying = true;
+                    clearTimeout(flyTimeout);
+
+                    const chars = el.querySelectorAll('.char');
+                    const rect = el.getBoundingClientRect();
+                    const cx = rect.left + rect.width / 2;
+                    const cy = rect.top + rect.height / 2;
+
+                    chars.forEach((charEl, i) => {
+                        charEl.classList.remove('return');
+                        void charEl.offsetWidth;
+                        charEl.classList.add('fly');
+                        const angle = (Math.random() - 0.5) * Math.PI * 2;
+                        const dist = 30 + Math.random() * 80;
+                        const tx = Math.cos(angle) * dist;
+                        const ty = Math.sin(angle) * dist - Math.random() * 40;
+                        const rot = (Math.random() - 0.5) * 360;
+                        charEl.style.transform = `translate(${tx}px,${ty}px) rotate(${rot}deg) scale(${0.3 + Math.random() * 0.5})`;
+                        charEl.style.opacity = '0';
+                        charEl.style.color = SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)];
+                        emitSparks(cx + (i - text.length / 2) * 8, cy, 2);
+                    });
+                });
+
+                el.addEventListener('mouseleave', () => {
+                    clearTimeout(flyTimeout);
+                    flyTimeout = setTimeout(() => {
+                        el.querySelectorAll('.char').forEach((charEl) => {
+                            charEl.classList.remove('fly');
+                            void charEl.offsetWidth;
+                            charEl.classList.add('return');
+                            charEl.style.transform = 'translate(0,0) rotate(0deg) scale(1)';
+                            charEl.style.opacity = '1';
+                            charEl.style.color = '';
+                            setTimeout(() => charEl.classList.remove('return'), 400);
+                        });
+                        isFlying = false;
+                    }, 80);
+                });
+            });
+        }
+        initSparkTargets();
+
+        /* ── Cursor trail ── */
+        let trailThrottle = 0;
+        document.addEventListener('mousemove', (e) => {
+            const now = Date.now();
+            if (now - trailThrottle < 80) return;
+            trailThrottle = now;
+            const spark = document.createElement('div');
+            spark.className = 'spark-particle';
+            const size = 1 + Math.random() * 2;
+            const color = SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)];
+            spark.style.cssText = `width:${size}px;height:${size}px;background:${color};left:${e.clientX}px;top:${e.clientY}px;box-shadow:0 0 ${size+1}px ${color};`;
+            document.body.appendChild(spark);
+            spark.animate([
+                { transform: 'translate(0,0) scale(1)', opacity: 0.7 },
+                { transform: `translate(${(Math.random()-0.5)*20}px,${10+Math.random()*20}px) scale(0)`, opacity: 0 }
+            ], { duration: 300 + Math.random() * 200, easing: 'ease-out', fill: 'forwards' });
+            setTimeout(() => spark.remove(), 600);
+        });
+    </script>
+</body>
+</html>
